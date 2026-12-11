@@ -2,6 +2,9 @@ package com.chessoverlay;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.Intent;
+import android.net.Uri;
+import android.provider.Settings;
 import android.graphics.Color;
 import android.view.Gravity;
 import android.widget.LinearLayout;
@@ -24,24 +27,38 @@ public class MainActivity extends Activity {
         title.setText("CHESS OVERLAY");
         title.setTextSize(28);
         title.setTextColor(Color.WHITE);
-        title.setGravity(Gravity.CENTER);
 
-        TextView subtitle = new TextView(this);
-        subtitle.setText("Chess analysis engine");
-        subtitle.setTextSize(16);
-        subtitle.setTextColor(Color.LTGRAY);
-        subtitle.setGravity(Gravity.CENTER);
+        TextView info = new TextView(this);
+        info.setText("Chess analysis overlay");
+        info.setTextColor(Color.LTGRAY);
+        info.setTextSize(16);
 
         Button start = new Button(this);
-        start.setText("START ANALYSIS");
+        start.setText("START OVERLAY");
 
-        start.setOnClickListener(v ->
-            subtitle.setText("Analysis interface ready!")
+        start.setOnClickListener(v -> {
+            if (!Settings.canDrawOverlays(this)) {
+                Intent intent = new Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName())
+                );
+                startActivity(intent);
+            } else {
+                startService(new Intent(this, OverlayService.class));
+            }
+        });
+
+        Button stop = new Button(this);
+        stop.setText("STOP OVERLAY");
+
+        stop.setOnClickListener(v ->
+            stopService(new Intent(this, OverlayService.class))
         );
 
         layout.addView(title);
-        layout.addView(subtitle);
+        layout.addView(info);
         layout.addView(start);
+        layout.addView(stop);
 
         setContentView(layout);
     }
